@@ -97,6 +97,12 @@
             keepMounted: true,
             title: function () { return tr('appTitle') },
             canOpen: function (address) { return address === 'todo-notes://panel' },
+            guide: [{
+              id: 'panel',
+              order: 40,
+              title: function () { return tr('appTitle') },
+              description: function () { return tr('guideDescription') },
+            }],
           })
         }, 'dsh-todo-notes: right sidebar tab type')
       }

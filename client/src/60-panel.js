@@ -84,6 +84,13 @@
         return stored !== null && typeof stored === 'object' ? stored : { user: false, workspace: false, session: false }
       })
       const [data, setData] = React.useState(null)
+      // 配置成右侧栏时浮动实例不渲染；页签实例（embedded）照常工作。
+      const panelMode = data !== null && data !== undefined && data.ui !== null && data.ui !== undefined && typeof data.ui.panelMode === 'string' ? data.ui.panelMode : 'floating'
+      const sidebarOnly = embedded !== true && panelMode === 'sidebar'
+      React.useEffect(function () {
+        if (sidebarOnly !== true || mode === 'sidebar') return
+        applyMode('sidebar')
+      }, [sidebarOnly, mode])
       const animationsOff =
         data !== null &&
         data !== undefined &&

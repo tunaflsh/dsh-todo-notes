@@ -183,6 +183,12 @@
       cancelEdit: '取消编辑并还原内容',
       batchNew: '批量新建',
       batchCreateEmptyHint: '每行一条，空行忽略',
+      panelSection: '面板位置',
+      panelModeLabel: '默认显示位置',
+      panelModeHint: '选右侧栏后不再显示浮动面板，改在右侧栏打开 TODO 页签',
+      panelModeFloating: '浮动面板',
+      panelModeSidebar: '右侧栏页签',
+      guideDescription: '在右侧栏查看和整理 TODO 便签',
     }
 
     const I18N_EN = {
@@ -363,6 +369,12 @@
       cancelEdit: 'Cancel editing and restore the text',
       batchNew: 'New in bulk',
       batchCreateEmptyHint: 'One per line; empty lines are ignored',
+      panelSection: 'Panel placement',
+      panelModeLabel: 'Default location',
+      panelModeHint: 'In the sidebar, the floating panel is not shown; the TODO tab opens in the right sidebar instead',
+      panelModeFloating: 'Floating panel',
+      panelModeSidebar: 'Right sidebar tab',
+      guideDescription: 'View and organize TODO notes in the right sidebar',
     }
 
     function i18nInterpolate(text, params) {

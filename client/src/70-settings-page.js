@@ -30,6 +30,7 @@
       const [injectDetail, setInjectDetail] = React.useState('headings')
       const [injectMaxItems, setInjectMaxItems] = React.useState('20')
       const [enableAnimations, setEnableAnimations] = React.useState(true)
+      const [panelMode, setPanelMode] = React.useState('floating')
 
       function applyUi(ui, config) {
         if (ui === null || ui === undefined) return
@@ -51,6 +52,7 @@
         setInjectDetail(ui.injectDetail === 'title' || ui.injectDetail === 'body200' ? ui.injectDetail : 'headings')
         setInjectMaxItems(String(typeof ui.injectMaxItems === 'number' ? ui.injectMaxItems : 20))
         setEnableAnimations(ui.enableAnimations !== false)
+        setPanelMode(ui.panelMode === 'sidebar' ? 'sidebar' : 'floating')
       }
 
       React.useEffect(function () {
@@ -112,6 +114,7 @@
             injectDetail: injectDetail,
             injectMaxItems: Math.max(1, Math.min(50, Math.round(Number(injectMaxItems) || 20))),
             enableAnimations: enableAnimations,
+            panelMode: panelMode,
           },
         })
       }
@@ -205,6 +208,30 @@
                     ),
                   )
                 }),
+              ),
+              h(
+                'section',
+                { className: 'tns-section' },
+                h('h3', { className: 'tns-section-title' }, tr('panelSection')),
+                h(
+                  'div',
+                  { className: 'tns-row' },
+                  h(
+                    'div',
+                    { className: 'tns-row-text' },
+                    h('div', { className: 'tns-label' }, tr('panelModeLabel')),
+                    h('div', { className: 'tns-hint' }, tr('panelModeHint')),
+                  ),
+                  h(
+                    'select',
+                    {
+                      className: 'tns-select', value: panelMode,
+                      onChange: function (event) { setPanelMode(event.target.value) },
+                    },
+                    h('option', { value: 'floating' }, tr('panelModeFloating')),
+                    h('option', { value: 'sidebar' }, tr('panelModeSidebar')),
+                  ),
+                ),
               ),
               h(
                 'section',

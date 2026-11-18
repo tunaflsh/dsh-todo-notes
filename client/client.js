@@ -220,6 +220,12 @@ window.__ModuleLoader__.load({
       cancelEdit: '取消编辑并还原内容',
       batchNew: '批量新建',
       batchCreateEmptyHint: '每行一条，空行忽略',
+      panelSection: '面板位置',
+      panelModeLabel: '默认显示位置',
+      panelModeHint: '选右侧栏后不再显示浮动面板，改在右侧栏打开 TODO 页签',
+      panelModeFloating: '浮动面板',
+      panelModeSidebar: '右侧栏页签',
+      guideDescription: '在右侧栏查看和整理 TODO 便签',
     }
 
     const I18N_EN = {
@@ -400,6 +406,12 @@ window.__ModuleLoader__.load({
       cancelEdit: 'Cancel editing and restore the text',
       batchNew: 'New in bulk',
       batchCreateEmptyHint: 'One per line; empty lines are ignored',
+      panelSection: 'Panel placement',
+      panelModeLabel: 'Default location',
+      panelModeHint: 'In the sidebar, the floating panel is not shown; the TODO tab opens in the right sidebar instead',
+      panelModeFloating: 'Floating panel',
+      panelModeSidebar: 'Right sidebar tab',
+      guideDescription: 'View and organize TODO notes in the right sidebar',
     }
 
     function i18nInterpolate(text, params) {
@@ -1483,6 +1495,13 @@ window.__ModuleLoader__.load({
         return stored !== null && typeof stored === 'object' ? stored : { user: false, workspace: false, session: false }
       })
       const [data, setData] = React.useState(null)
+      // 配置成右侧栏时浮动实例不渲染；页签实例（embedded）照常工作。
+      const panelMode = data !== null && data !== undefined && data.ui !== null && data.ui !== undefined && typeof data.ui.panelMode === 'string' ? data.ui.panelMode : 'floating'
+      const sidebarOnly = embedded !== true && panelMode === 'sidebar'
+      React.useEffect(function () {
+        if (sidebarOnly !== true || mode === 'sidebar') return
+        applyMode('sidebar')
+      }, [sidebarOnly, mode])
       const animationsOff =
         data !== null &&
         data !== undefined &&
@@ -4208,8 +4227,7 @@ window.__ModuleLoader__.load({
             'dtn-root' +
             (resizing ? ' dtn-resizing' : '') +
             (dragging ? ' dtn-dragging' : '') +
-            (embedded ? ' dtn-embedded' : '') +
-            (embedded && mode !== 'sidebar' ? ' dtn-hidden' : ''),
+            (embedded ? ' dtn-embedded' : ''),
           headClassName: 'dtn-head',
           bodyClassName: 'dtn-body',
           style: Object.assign(
@@ -6008,6 +6026,7 @@ window.__ModuleLoader__.load({
             ),
           )
 
+      if (sidebarOnly === true) return null
       const pinnedNodes = embedded ? null : renderPinnedWindows()
       const overlays = [panel, previewPanel, pinnedNodes, bubbleNodes, folderMenuNode, treeMenuNode, todoMenuNode, batchMenuNode, batchRenameNode, marqueeNode, batchNode, prioMenuNode, confirmNode]
       if (embedded) return h(React.Fragment, null, ...overlays)
@@ -6047,6 +6066,7 @@ window.__ModuleLoader__.load({
       const [injectDetail, setInjectDetail] = React.useState('headings')
       const [injectMaxItems, setInjectMaxItems] = React.useState('20')
       const [enableAnimations, setEnableAnimations] = React.useState(true)
+      const [panelMode, setPanelMode] = React.useState('floating')
 
       function applyUi(ui, config) {
         if (ui === null || ui === undefined) return
@@ -6068,6 +6088,7 @@ window.__ModuleLoader__.load({
         setInjectDetail(ui.injectDetail === 'title' || ui.injectDetail === 'body200' ? ui.injectDetail : 'headings')
         setInjectMaxItems(String(typeof ui.injectMaxItems === 'number' ? ui.injectMaxItems : 20))
         setEnableAnimations(ui.enableAnimations !== false)
+        setPanelMode(ui.panelMode === 'sidebar' ? 'sidebar' : 'floating')
       }
 
       React.useEffect(function () {
@@ -6129,6 +6150,7 @@ window.__ModuleLoader__.load({
             injectDetail: injectDetail,
             injectMaxItems: Math.max(1, Math.min(50, Math.round(Number(injectMaxItems) || 20))),
             enableAnimations: enableAnimations,
+            panelMode: panelMode,
           },
         })
       }
@@ -6222,6 +6244,30 @@ window.__ModuleLoader__.load({
                     ),
                   )
                 }),
+              ),
+              h(
+                'section',
+                { className: 'tns-section' },
+                h('h3', { className: 'tns-section-title' }, tr('panelSection')),
+                h(
+                  'div',
+                  { className: 'tns-row' },
+                  h(
+                    'div',
+                    { className: 'tns-row-text' },
+                    h('div', { className: 'tns-label' }, tr('panelModeLabel')),
+                    h('div', { className: 'tns-hint' }, tr('panelModeHint')),
+                  ),
+                  h(
+                    'select',
+                    {
+                      className: 'tns-select', value: panelMode,
+                      onChange: function (event) { setPanelMode(event.target.value) },
+                    },
+                    h('option', { value: 'floating' }, tr('panelModeFloating')),
+                    h('option', { value: 'sidebar' }, tr('panelModeSidebar')),
+                  ),
+                ),
               ),
               h(
                 'section',
@@ -6702,6 +6748,12 @@ window.__ModuleLoader__.load({
             keepMounted: true,
             title: function () { return tr('appTitle') },
             canOpen: function (address) { return address === 'todo-notes://panel' },
+            guide: [{
+              id: 'panel',
+              order: 40,
+              title: function () { return tr('appTitle') },
+              description: function () { return tr('guideDescription') },
+            }],
           })
         }, 'dsh-todo-notes: right sidebar tab type')
       }

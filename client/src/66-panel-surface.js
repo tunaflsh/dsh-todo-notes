@@ -159,8 +159,7 @@
             'dtn-root' +
             (resizing ? ' dtn-resizing' : '') +
             (dragging ? ' dtn-dragging' : '') +
-            (embedded ? ' dtn-embedded' : '') +
-            (embedded && mode !== 'sidebar' ? ' dtn-hidden' : ''),
+            (embedded ? ' dtn-embedded' : ''),
           headClassName: 'dtn-head',
           bodyClassName: 'dtn-body',
           style: Object.assign(

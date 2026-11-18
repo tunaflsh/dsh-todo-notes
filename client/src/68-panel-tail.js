@@ -301,6 +301,7 @@
             ),
           )
 
+      if (sidebarOnly === true) return null
       const pinnedNodes = embedded ? null : renderPinnedWindows()
       const overlays = [panel, previewPanel, pinnedNodes, bubbleNodes, folderMenuNode, treeMenuNode, todoMenuNode, batchMenuNode, batchRenameNode, marqueeNode, batchNode, prioMenuNode, confirmNode]
       if (embedded) return h(React.Fragment, null, ...overlays)
