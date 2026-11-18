@@ -71,19 +71,6 @@ window.__ModuleLoader__.load({
       sectionPriority: '优先级颜色',
       priorityHint: 'T0 最高，T9 最低。T0 默认跟随 DSH 错误色；10 档都可以点色块或用取色器改。',
 
-      sectionAgent: '智能体上下文',
-      injectLabel: '每轮注入当前会话的智能体 TODO',
-      injectHint: '只注入会话级、由智能体创建且未完成的条目；默认开启',
-      minPriorityLabel: '注入最低优先级',
-      minPriorityHint: '只注入该优先级及更高的条目（T0 最高）',
-      detailLabel: '注入颗粒度',
-      detailHint: '控制正文随标题注入多少内容',
-      detailTitle: '仅 TODO 条目标题',
-      detailHeadings: 'TODO 条目标题 + 所有正文 Markdown 标题',
-      detailBody200: '条目标题 + 正文标题 + 正文前 200 行',
-      maxItemsLabel: '单次最多注入条目数',
-      maxItemsHint: '超过上限的条目不会进入本轮上下文，默认 20 条',
-      itemsUnit: '条',
 
       writePolicyLabel: '智能体存写（写入、修改、勾选、删除）行为',
       writePolicyHint: '决定智能体调用工具时是否放行、是否先进入 DSH 审批',
@@ -226,6 +213,7 @@ window.__ModuleLoader__.load({
       panelModeFloating: '浮动面板',
       panelModeSidebar: '右侧栏页签',
       guideDescription: '在右侧栏查看和整理 TODO 便签',
+      sectionWritePolicy: '智能体存写',
     }
 
     const I18N_EN = {
@@ -257,19 +245,6 @@ window.__ModuleLoader__.load({
       sectionPriority: 'Priority colors',
       priorityHint: 'T0 is highest, T9 lowest. T0 follows the DSH error color by default; all ten can be changed by clicking a swatch or with the color picker.',
 
-      sectionAgent: 'Agent context',
-      injectLabel: 'Inject this session’s agent TODOs every step',
-      injectHint: 'Only session-scope, agent-created, unfinished items are injected; on by default',
-      minPriorityLabel: 'Minimum priority',
-      minPriorityHint: 'Only items at this priority or higher are injected (T0 is highest)',
-      detailLabel: 'Injection detail',
-      detailHint: 'How much body text accompanies each title',
-      detailTitle: 'Titles only',
-      detailHeadings: 'Titles + every Markdown heading in the body',
-      detailBody200: 'Titles + body headings + first 200 lines',
-      maxItemsLabel: 'Max items per step',
-      maxItemsHint: 'Items beyond the cap stay out of this step’s context; default 20',
-      itemsUnit: 'items',
 
       writePolicyLabel: 'Agent write behavior (create, update, check, delete)',
       writePolicyHint: 'Whether agent tool calls are allowed, and whether they go through DSH approval first',
@@ -412,6 +387,7 @@ window.__ModuleLoader__.load({
       panelModeFloating: 'Floating panel',
       panelModeSidebar: 'Right sidebar tab',
       guideDescription: 'View and organize TODO notes in the right sidebar',
+      sectionWritePolicy: 'Agent writes',
     }
 
     function i18nInterpolate(text, params) {
@@ -6065,10 +6041,6 @@ window.__ModuleLoader__.load({
       const [autosaveSec, setAutosaveSec] = React.useState('5')
       const [titleMax, setTitleMax] = React.useState('30')
       const [writePolicy, setWritePolicy] = React.useState('ask')
-      const [injectAgentTodos, setInjectAgentTodos] = React.useState(true)
-      const [injectMinPriority, setInjectMinPriority] = React.useState(2)
-      const [injectDetail, setInjectDetail] = React.useState('headings')
-      const [injectMaxItems, setInjectMaxItems] = React.useState('20')
       const [enableAnimations, setEnableAnimations] = React.useState(true)
       const [panelMode, setPanelMode] = React.useState('floating')
 
@@ -6087,10 +6059,6 @@ window.__ModuleLoader__.load({
         } else {
           setWritePolicy('ask')
         }
-        setInjectAgentTodos(ui.injectAgentTodos !== false)
-        setInjectMinPriority(typeof ui.injectMinPriority === 'number' ? ui.injectMinPriority : 2)
-        setInjectDetail(ui.injectDetail === 'title' || ui.injectDetail === 'body200' ? ui.injectDetail : 'headings')
-        setInjectMaxItems(String(typeof ui.injectMaxItems === 'number' ? ui.injectMaxItems : 20))
         setEnableAnimations(ui.enableAnimations !== false)
         setPanelMode(ui.panelMode === 'sidebar' ? 'sidebar' : 'floating')
       }
@@ -6149,10 +6117,6 @@ window.__ModuleLoader__.load({
             bodyAutosaveMs: seconds * 1000,
             agentWritePolicy: writePolicy,
             titleMaxLength: maxTitle,
-            injectAgentTodos: injectAgentTodos,
-            injectMinPriority: injectMinPriority,
-            injectDetail: injectDetail,
-            injectMaxItems: Math.max(1, Math.min(50, Math.round(Number(injectMaxItems) || 20))),
             enableAnimations: enableAnimations,
             panelMode: panelMode,
           },
@@ -6322,80 +6286,7 @@ window.__ModuleLoader__.load({
               h(
                 'section',
                 { className: 'tns-section' },
-                h('h3', { className: 'tns-section-title' }, tr('sectionAgent')),
-                h(
-                  'div',
-                  { className: 'tns-row' },
-                  h(
-                    'div',
-                    { className: 'tns-row-text' },
-                    h('div', { className: 'tns-label' }, tr('injectLabel')),
-                    h('div', { className: 'tns-hint' }, tr('injectHint')),
-                  ),
-                  h('input', {
-                    type: 'checkbox', className: 'tns-check', checked: injectAgentTodos,
-                    onChange: function (event) { setInjectAgentTodos(event.target.checked === true) },
-                  }),
-                ),
-                h(
-                  'div',
-                  { className: 'tns-row' },
-                  h(
-                    'div',
-                    { className: 'tns-row-text' },
-                    h('div', { className: 'tns-label' }, tr('minPriorityLabel')),
-                    h('div', { className: 'tns-hint' }, tr('minPriorityHint')),
-                  ),
-                  h(
-                    'select',
-                    {
-                      className: 'tns-select', value: String(injectMinPriority),
-                      onChange: function (event) { setInjectMinPriority(Number(event.target.value)) },
-                    },
-                    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (level) {
-                      return h('option', { key: level, value: String(level) }, 'T' + level)
-                    }),
-                  ),
-                ),
-                h(
-                  'div',
-                  { className: 'tns-row' },
-                  h(
-                    'div',
-                    { className: 'tns-row-text' },
-                    h('div', { className: 'tns-label' }, tr('detailLabel')),
-                    h('div', { className: 'tns-hint' }, tr('detailHint')),
-                  ),
-                  h(
-                    'select',
-                    {
-                      className: 'tns-select', value: injectDetail,
-                      onChange: function (event) { setInjectDetail(event.target.value) },
-                    },
-                    h('option', { value: 'title' }, tr('detailTitle')),
-                    h('option', { value: 'headings' }, tr('detailHeadings')),
-                    h('option', { value: 'body200' }, tr('detailBody200')),
-                  ),
-                ),
-                h(
-                  'div',
-                  { className: 'tns-row' },
-                  h(
-                    'div',
-                    { className: 'tns-row-text' },
-                    h('div', { className: 'tns-label' }, tr('maxItemsLabel')),
-                    h('div', { className: 'tns-hint' }, tr('maxItemsHint')),
-                  ),
-                  h(
-                    'div',
-                    { className: 'tns-opacity' },
-                    h('input', {
-                      type: 'number', min: 1, max: 50, value: injectMaxItems, className: 'tns-number',
-                      onChange: function (event) { setInjectMaxItems(event.target.value) },
-                    }),
-                    h('span', { className: 'tns-unit' }, tr('itemsUnit')),
-                  ),
-                ),
+                h('h3', { className: 'tns-section-title' }, tr('sectionWritePolicy')),
                 h(
                   'div',
                   { className: 'tns-row' },

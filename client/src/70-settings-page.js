@@ -25,10 +25,6 @@
       const [autosaveSec, setAutosaveSec] = React.useState('5')
       const [titleMax, setTitleMax] = React.useState('30')
       const [writePolicy, setWritePolicy] = React.useState('ask')
-      const [injectAgentTodos, setInjectAgentTodos] = React.useState(true)
-      const [injectMinPriority, setInjectMinPriority] = React.useState(2)
-      const [injectDetail, setInjectDetail] = React.useState('headings')
-      const [injectMaxItems, setInjectMaxItems] = React.useState('20')
       const [enableAnimations, setEnableAnimations] = React.useState(true)
       const [panelMode, setPanelMode] = React.useState('floating')
 
@@ -47,10 +43,6 @@
         } else {
           setWritePolicy('ask')
         }
-        setInjectAgentTodos(ui.injectAgentTodos !== false)
-        setInjectMinPriority(typeof ui.injectMinPriority === 'number' ? ui.injectMinPriority : 2)
-        setInjectDetail(ui.injectDetail === 'title' || ui.injectDetail === 'body200' ? ui.injectDetail : 'headings')
-        setInjectMaxItems(String(typeof ui.injectMaxItems === 'number' ? ui.injectMaxItems : 20))
         setEnableAnimations(ui.enableAnimations !== false)
         setPanelMode(ui.panelMode === 'sidebar' ? 'sidebar' : 'floating')
       }
@@ -109,10 +101,6 @@
             bodyAutosaveMs: seconds * 1000,
             agentWritePolicy: writePolicy,
             titleMaxLength: maxTitle,
-            injectAgentTodos: injectAgentTodos,
-            injectMinPriority: injectMinPriority,
-            injectDetail: injectDetail,
-            injectMaxItems: Math.max(1, Math.min(50, Math.round(Number(injectMaxItems) || 20))),
             enableAnimations: enableAnimations,
             panelMode: panelMode,
           },
@@ -282,80 +270,7 @@
               h(
                 'section',
                 { className: 'tns-section' },
-                h('h3', { className: 'tns-section-title' }, tr('sectionAgent')),
-                h(
-                  'div',
-                  { className: 'tns-row' },
-                  h(
-                    'div',
-                    { className: 'tns-row-text' },
-                    h('div', { className: 'tns-label' }, tr('injectLabel')),
-                    h('div', { className: 'tns-hint' }, tr('injectHint')),
-                  ),
-                  h('input', {
-                    type: 'checkbox', className: 'tns-check', checked: injectAgentTodos,
-                    onChange: function (event) { setInjectAgentTodos(event.target.checked === true) },
-                  }),
-                ),
-                h(
-                  'div',
-                  { className: 'tns-row' },
-                  h(
-                    'div',
-                    { className: 'tns-row-text' },
-                    h('div', { className: 'tns-label' }, tr('minPriorityLabel')),
-                    h('div', { className: 'tns-hint' }, tr('minPriorityHint')),
-                  ),
-                  h(
-                    'select',
-                    {
-                      className: 'tns-select', value: String(injectMinPriority),
-                      onChange: function (event) { setInjectMinPriority(Number(event.target.value)) },
-                    },
-                    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (level) {
-                      return h('option', { key: level, value: String(level) }, 'T' + level)
-                    }),
-                  ),
-                ),
-                h(
-                  'div',
-                  { className: 'tns-row' },
-                  h(
-                    'div',
-                    { className: 'tns-row-text' },
-                    h('div', { className: 'tns-label' }, tr('detailLabel')),
-                    h('div', { className: 'tns-hint' }, tr('detailHint')),
-                  ),
-                  h(
-                    'select',
-                    {
-                      className: 'tns-select', value: injectDetail,
-                      onChange: function (event) { setInjectDetail(event.target.value) },
-                    },
-                    h('option', { value: 'title' }, tr('detailTitle')),
-                    h('option', { value: 'headings' }, tr('detailHeadings')),
-                    h('option', { value: 'body200' }, tr('detailBody200')),
-                  ),
-                ),
-                h(
-                  'div',
-                  { className: 'tns-row' },
-                  h(
-                    'div',
-                    { className: 'tns-row-text' },
-                    h('div', { className: 'tns-label' }, tr('maxItemsLabel')),
-                    h('div', { className: 'tns-hint' }, tr('maxItemsHint')),
-                  ),
-                  h(
-                    'div',
-                    { className: 'tns-opacity' },
-                    h('input', {
-                      type: 'number', min: 1, max: 50, value: injectMaxItems, className: 'tns-number',
-                      onChange: function (event) { setInjectMaxItems(event.target.value) },
-                    }),
-                    h('span', { className: 'tns-unit' }, tr('itemsUnit')),
-                  ),
-                ),
+                h('h3', { className: 'tns-section-title' }, tr('sectionWritePolicy')),
                 h(
                   'div',
                   { className: 'tns-row' },
