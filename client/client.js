@@ -6026,8 +6026,12 @@ window.__ModuleLoader__.load({
             ),
           )
 
-      if (sidebarOnly === true) return null
       const pinnedNodes = embedded ? null : renderPinnedWindows()
+      // 右侧栏模式下浮动实例仍要渲染保留窗口与提示气泡：正文/标题编辑的浮窗归属于它，
+      // 直接返回 null 会让「编辑正文」看起来毫无反应。
+      if (sidebarOnly === true) {
+        return h('div', { className: 'dtn-layer', popover: 'manual', ref: layerRef }, pinnedNodes, bubbleNodes)
+      }
       const overlays = [panel, previewPanel, pinnedNodes, bubbleNodes, folderMenuNode, treeMenuNode, todoMenuNode, batchMenuNode, batchRenameNode, marqueeNode, batchNode, prioMenuNode, confirmNode]
       if (embedded) return h(React.Fragment, null, ...overlays)
       // 浮动实例整体放进 popover 顶层，保证不会被 DS Bot 等页面的侧边栏盖住。
