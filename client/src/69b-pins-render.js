@@ -207,7 +207,7 @@
               win.error !== ''
                 ? h('div', { className: 'dtn-error' }, '读取失败：' + win.error)
                 : typeof MarkdownText === 'function' || (MarkdownText !== null && typeof MarkdownText === 'object')
-                ? h(MarkdownText, { text: win.markdown, variant: 'body' })
+                ? h(MarkdownText, { labels: markdownLabels, text: win.markdown, variant: 'body' })
                 : renderMarkdown(win.markdown),
             ),
       ]

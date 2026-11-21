@@ -15,6 +15,16 @@
     exports.apply = function apply(ctx) {
       ctx.effect(function () { return injectStyles() }, 'dsh-todo-notes: styles')
 
+      try {
+        const localeNow = typeof ctx.get === 'function' ? ctx.get('locale') : undefined
+        if (localeNow !== undefined && localeNow !== null) applyMarkdownLabels(localeNow)
+        else if (typeof ctx.inject === 'function') {
+          ctx.inject(['locale'], function (child) {
+            applyMarkdownLabels(typeof child.get === 'function' ? child.get('locale') : undefined)
+          })
+        }
+      } catch (error) { /* fallback labels stay in place */ }
+
       const host = {
         openSidebar: function (sessionId) {
           try {

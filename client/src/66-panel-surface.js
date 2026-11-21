@@ -305,7 +305,7 @@
                   : previewData === null
                     ? h('div', { className: 'dtn-empty' }, '加载中…')
                     : typeof MarkdownText === 'function' || (MarkdownText !== null && typeof MarkdownText === 'object')
-                    ? h(MarkdownText, { text: previewData.markdown, variant: 'body' })
+                    ? h(MarkdownText, { labels: markdownLabels, text: previewData.markdown, variant: 'body' })
                     : renderMarkdown(previewData.markdown),
               ),
             ],
