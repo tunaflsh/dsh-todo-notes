@@ -20,6 +20,32 @@ window.__ModuleLoader__.load({
       MarkdownText = undefined
     }
 
+    // MarkdownText requires localized chrome labels (code fence toolbar, footnotes);
+    // omitting them crashes the first fenced code block with "reading 'code'".
+    const MD_LABELS_FALLBACK = {
+      code: {
+        copyLabel: 'Copy',
+        copiedLabel: 'Copied',
+        toolbarLabels: { codeLabel: 'Code block', wrapLabel: 'Wrap lines', unwrapLabel: 'Do not wrap lines' },
+      },
+      footnotes: 'Footnotes',
+    }
+    let markdownLabels = MD_LABELS_FALLBACK
+    function applyMarkdownLabels(locale) {
+      if (locale === undefined || locale === null || typeof locale.bind !== 'function') return
+      try {
+        const t = locale.bind('common')
+        markdownLabels = {
+          code: {
+            copyLabel: t('copy'),
+            copiedLabel: t('copied'),
+            toolbarLabels: { codeLabel: t('codeBlock.title'), wrapLabel: t('codeBlock.wrap'), unwrapLabel: t('codeBlock.unwrap') },
+          },
+          footnotes: t('markdown.footnotes'),
+        }
+      } catch (error) { /* keep the English fallback */ }
+    }
+
     const ROUTE = '/dsh-todo-notes/api'
     const PRIMARY = '__primary__'
     const LS_PANEL = 'dsh.todo-notes.panel.pos.v1'

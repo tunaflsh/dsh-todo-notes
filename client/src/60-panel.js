@@ -84,6 +84,13 @@
         return stored !== null && typeof stored === 'object' ? stored : { user: false, workspace: false, session: false }
       })
       const [data, setData] = React.useState(null)
+      // 配置成右侧栏时浮动实例不渲染；页签实例（embedded）照常工作。
+      const panelMode = data !== null && data !== undefined && data.ui !== null && data.ui !== undefined && typeof data.ui.panelMode === 'string' ? data.ui.panelMode : 'floating'
+      const sidebarOnly = embedded !== true && panelMode === 'sidebar'
+      React.useEffect(function () {
+        if (sidebarOnly !== true || mode === 'sidebar') return
+        applyMode('sidebar')
+      }, [sidebarOnly, mode])
       const animationsOff =
         data !== null &&
         data !== undefined &&
@@ -388,24 +395,11 @@
         }
       }, [])
 
-      const sessionRows = props.useSessions(function (store) {
-        return store === undefined || store === null || store.byId === undefined || store.byId === null ? {} : store.byId
-      })
-      // 同一工作区下的全部会话：会话级区域要按真实会话列组，而不是只列已有便签目录的会话。
-      const sessionList = React.useMemo(function () {
-        const keys = Object.keys(sessionRows)
-        const rows = []
-        for (let i = 0; i < keys.length; i += 1) {
-          const row = sessionRows[keys[i]]
-          if (row === null || typeof row !== 'object') continue
-          if (typeof row.cwd !== 'string' || row.cwd !== cwd) continue
-          if (typeof row.id !== 'string' || row.id === '') continue
-          rows.push({ id: row.id, title: typeof row.title === 'string' ? row.title : '' })
-        }
-        return rows
-      }, [sessionRows, cwd])
+      // 服务端并不读取 sessions 参数（GET 路由只解析 cwd / session / sessionTitle）。
+      // 之前把整份会话列表拼进 URL，工作区会话一多就会超过 Node 的请求头上限，
+      // 面板直接以 HTTP 431 加载失败。
 
-      const query = 'what=groups&cwd=' + encodeURIComponent(cwd) + '&session=' + encodeURIComponent(sessionId) + '&sessionTitle=' + encodeURIComponent(sessionTitle) + '&sessions=' + encodeURIComponent(JSON.stringify(sessionList)) + '&v=' + version
+      const query = 'what=groups&cwd=' + encodeURIComponent(cwd) + '&session=' + encodeURIComponent(sessionId) + '&sessionTitle=' + encodeURIComponent(sessionTitle) + '&v=' + version
 
       // 窗口尺寸变化时重新夹紧面板与预览的位置，避免越界后拖不回来。
       React.useEffect(function () {
