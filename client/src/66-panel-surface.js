@@ -117,9 +117,13 @@
           h(
             'div',
             { className: 'dtn-sec-body dtn-fold' + (sectionCollapsed ? ' dtn-fold-off' : '') },
-            groups.length === 0
-              ? h('div', { className: 'dtn-empty' }, tr('noGroups'))
-              : groups.map(function (group) { return renderGroup(group, kind === 'user') }),
+            h(
+              'div',
+              { className: 'dtn-fold-inner' },
+              groups.length === 0
+                ? h('div', { className: 'dtn-empty' }, tr('noGroups'))
+                : groups.map(function (group) { return renderGroup(group, kind === 'user') }),
+            ),
           ),
         )
       }
