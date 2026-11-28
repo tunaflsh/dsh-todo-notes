@@ -270,10 +270,11 @@
 }
 .dtn-error { color: var(--dsw-alias-state-error-primary, #e06c6c); font-size: 12px; padding: 8px 10px; }
 .dtn-fold {
-  overflow: hidden; max-height: 2000px; opacity: 1;
-  transition: max-height 180ms ease, opacity 180ms ease;
+  display: grid; grid-template-rows: 1fr; opacity: 1;
+  transition: grid-template-rows 180ms ease, opacity 180ms ease;
 }
-.dtn-fold.dtn-fold-off { max-height: 0; opacity: 0; pointer-events: none; }
+.dtn-fold > * { min-height: 0; overflow: hidden; }
+.dtn-fold.dtn-fold-off { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
 .dtn-copy {
   flex: none; padding: 1px 3px; border: none; background: transparent;
   color: var(--dsw-alias-label-secondary, #a3a3ab); cursor: pointer;
